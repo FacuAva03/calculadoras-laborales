@@ -9,15 +9,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Acciones fijadas por SHA (el comentario dice a qué versión corresponde). Dependabot las actualiza.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with: { python-version: "3.12" }
-      - name: Generar sitio (trae dólar del día)
+      - name: Generar sitio (trae el dólar del día; si falla, cancela el deploy)
         env:
           BASE_URL: ${{ vars.BASE_URL }}
         run: python build.py
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Tests (fórmulas y XSS)
+        run: node test.js > /dev/null && node test_xss.js
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with: { path: dist }
   deploy:
     needs: build
@@ -25,4 +28,13 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - id: d
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+  keepalive:
+    # GitHub apaga los workflows programados de repos públicos tras 60 días sin actividad.
+    # Volver a "habilitar" el workflow cada día reinicia ese contador.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow enable deploy.yml --repo "${{ github.repository }}"

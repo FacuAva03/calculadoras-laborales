@@ -14,3 +14,10 @@ Dominio propio (opcional): comprarlo, apuntarlo en Settings > Pages y definir la
 
 ## Mantenimiento
 Casi nulo. Revisar una vez al año: aportes (17%), topes de indemnización. Agregar herramientas = una entrada en `CALCS`/`extra_calcs.py`.
+
+## Seguridad (ver SEGURIDAD.md local, no versionado)
+- CSP estricta por meta (script-src 'self', connect-src solo DolarApi y ArgentinaDatos). **Al activar AdSense** hay que ampliarla en `CSP` de build.py (pagead2.googlesyndication.com, googleads.g.doubleclick.net, tpc.googlesyndication.com, etc.) y agregar el aviso de cookies.
+- Todo dato externo se escapa con `esc()` antes de usar innerHTML. `node test_xss.js` lo verifica; corre en cada deploy.
+- Fuentes autoalojadas en `fonts/`. Acciones de GitHub fijadas por SHA + Dependabot.
+- Si el dólar no se puede traer, el build falla a propósito (queda la versión anterior). `ALLOW_NO_DOLAR=1` lo saltea en local.
+- Un job "keepalive" evita que GitHub apague el deploy diario por inactividad.

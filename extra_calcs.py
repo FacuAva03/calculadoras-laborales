@@ -13,7 +13,7 @@ show([['Cotización '+q.nombre+' (compra / venta)',fmt(compra)+' / '+fmt(venta)]
 <p>Los valores se consultan en tiempo real a DolarApi cada vez que abrís la página. Son referenciales: la operación real depende de dónde compres o vendas.</p>""",
      [("¿Cuál es el dólar blue hoy?","Mirá la tabla de arriba: se actualiza cada vez que abrís la página."),("¿Qué diferencia hay entre dólar MEP y blue?","El MEP es una operación legal con bonos; el blue es informal. Suelen cotizar parecido."),("¿Cuándo se actualiza?","Los valores se traen en vivo cada vez que cargás la página.")],
      "Todas las cotizaciones y conversor.",
-     init="""fetch('https://dolarapi.com/v1/dolares').then(r=>r.json()).then(d=>{$('live').innerHTML='<table>'+d.map(x=>'<tr><td>'+x.nombre+'</td><td>Compra '+fmt(x.compra)+' · Venta '+fmt(x.venta)+'</td></tr>').join('')+'</table>';}).catch(()=>{$('live').textContent='No pudimos cargar las cotizaciones ahora.';});""",
+     init="""fetch('https://dolarapi.com/v1/dolares').then(r=>r.json()).then(d=>{$('live').innerHTML='<table>'+d.map(x=>'<tr><td>'+esc(x.nombre)+'</td><td>Compra '+esc(fmt(x.compra))+' · Venta '+esc(fmt(x.venta))+'</td></tr>').join('')+'</table>';}).catch(()=>{$('live').textContent='No pudimos cargar las cotizaciones ahora.';});""",
      cat="Dinero y dólar"))
     # ---------- INFLACIÓN ----------
     CALCS.append(calc("inflacion-actualizar-monto","Calculadora de inflación Argentina: actualizá un monto por IPC","Calculadora de inflación: actualizar un monto por IPC",
@@ -53,7 +53,7 @@ show([['TNA',(tna*100).toFixed(2)+'%'],['Capital',m],['Interés ganado en '+p+' 
      """<h2>Cómo se calcula el interés</h2><p>Interés = capital × TNA × días ÷ 365. La TNA (tasa nominal anual) cambia seguido y la informan los bancos al BCRA. Las tasas del selector se traen al abrir la página.</p><p class="note">Es una estimación sin impuestos ni inflación: un plazo fijo puede perderle a los precios aunque dé interés.</p>""",
      [("¿Qué es la TNA?","La tasa nominal anual: el interés que pagaría el banco en un año sin reinvertir."),("¿Cuál banco paga más?","Cambia todos los días: comparalos en el selector.")],
      "Interés con la tasa de cada banco.",
-     init="""fetch('https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo').then(r=>r.json()).then(d=>{const l=d.filter(x=>x.tnaClientes>0).sort((a,b)=>b.tnaClientes-a.tnaClientes);$('b').innerHTML=l.map(x=>'<option value="'+x.tnaClientes+'">'+x.entidad+' — '+(x.tnaClientes*100).toFixed(2)+'% TNA</option>').join('');}).catch(()=>{$('b').innerHTML='<option value="">No pudimos cargar las tasas</option>';});""",
+     init="""fetch('https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo').then(r=>r.json()).then(d=>{const l=d.filter(x=>x.tnaClientes>0).sort((a,b)=>b.tnaClientes-a.tnaClientes);$('b').innerHTML=l.map(x=>'<option value="'+esc(Number(x.tnaClientes))+'">'+esc(x.entidad)+' — '+esc((Number(x.tnaClientes)*100).toFixed(2))+'% TNA</option>').join('');}).catch(()=>{$('b').innerHTML='<option value="">No pudimos cargar las tasas</option>';});""",
      cat="Dinero y dólar"))
     # ---------- FERIADOS ----------
     CALCS.append(calc("feriados","Feriados Argentina 2026 y 2027: calendario completo","Feriados en Argentina",

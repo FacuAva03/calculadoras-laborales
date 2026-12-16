@@ -8,12 +8,20 @@ AMOUNTS = [300000,400000,500000,600000,700000,800000,900000,1000000,1100000,1200
 USD = [1,5,10,20,50,100,200,300,500,1000,1500,2000,3000,5000,10000]
 
 def fetch_dolar():
-    try:
-        with urllib.request.urlopen(urllib.request.Request("https://dolarapi.com/v1/dolares", headers={"User-Agent":"Mozilla/5.0 (build)"}), timeout=20) as r:
-            return {x["casa"]: x for x in json.load(r)}
-    except Exception as e:
-        print("AVISO: no se pudo traer el dólar:", e)
+    import time, os, sys
+    for intento in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request("https://dolarapi.com/v1/dolares", headers={"User-Agent":"Mozilla/5.0 (build)"}), timeout=20) as r:
+                d = {x["casa"]: x for x in json.load(r)}
+            if "oficial" in d and "blue" in d:
+                return d
+        except Exception as e:
+            print("AVISO: intento", intento+1, "falló:", e)
+        time.sleep(5*(intento+1))
+    if os.environ.get("ALLOW_NO_DOLAR"):
         return None
+    # Sin dólar no se despliega: así queda la versión anterior del sitio en vez de borrar las páginas de dólares.
+    sys.exit("ERROR: no se pudo traer el dólar; se cancela el build (ALLOW_NO_DOLAR=1 para saltearlo en local).")
 
 def faq(qs):
     ld = json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qs]}, ensure_ascii=False)

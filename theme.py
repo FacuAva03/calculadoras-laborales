@@ -37,7 +37,7 @@ button:hover{filter:brightness(1.08)}button:active{transform:scale(.99)}
 .empty{color:var(--mut);text-align:center;padding:38px 10px;font-size:.95rem}
 .empty svg{width:36px;height:36px;stroke:var(--line);margin-bottom:10px}
 .big{font-family:"Fraunces",Georgia,serif;font-size:clamp(2rem,4vw,2.7rem);font-weight:600;letter-spacing:-.02em;color:var(--acc);line-height:1.1;margin:6px 0 14px;font-variant-numeric:tabular-nums}
-.note{font-size:.85rem;color:var(--mut)}
+.note{font-size:.85rem;color:var(--mut)}.nm{margin:0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td{padding:11px 2px;border-bottom:1px solid var(--line);font-size:.95rem}td:last-child{text-align:right;font-weight:550}tr:last-child td{border-bottom:0}
 .card table{margin:0}
