@@ -1,5 +1,5 @@
 # Genera el sitio estático en dist/. Uso: python build.py
-import os, json, shutil, html
+import os, json, shutil, html, hashlib
 BASE = (os.environ.get("BASE_URL") or "https://facuava03.github.io/calculadoras-laborales").rstrip("/")
 SITE = "Calculadoras AR"
 from theme import CSS, ico, LOGO, EMPTY
@@ -115,7 +115,7 @@ show([['Sueldo bruto',s],['Jubilación (11%)',-j],['Obra social (3%)',-os],['PAM
 def page(title,desc,path,body,extra_ld="",script="",hero=False):
     return f"""<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{BASE}/{path}"><link rel="stylesheet" href="style.css"><meta name="theme-color" content="#0b6b5c"><meta http-equiv="Content-Security-Policy" content="{CSP}"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="google-site-verification" content="PlhDmRV_TQqejadmZ5NQrYWQGm_VfMyyACYR7CYPtB0" />
+<link rel="canonical" href="{BASE}/{path}"><link rel="stylesheet" href="style.css?v={CSS_V}"><meta name="theme-color" content="#0b6b5c"><meta http-equiv="Content-Security-Policy" content="{CSP}"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="google-site-verification" content="PlhDmRV_TQqejadmZ5NQrYWQGm_VfMyyACYR7CYPtB0" />
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:locale" content="es_AR">
 {extra_ld}
 <!-- ADSENSE: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXX" crossorigin="anonymous"></script> -->
@@ -129,6 +129,7 @@ os.makedirs("dist",exist_ok=True)
 shutil.copytree("fonts","dist/fonts",dirs_exist_ok=True)
 FONTS=open("fonts/fonts.css",encoding="utf-8").read()
 open("dist/style.css","w",encoding="utf-8").write(FONTS+CSS)
+CSS_V=hashlib.md5((FONTS+CSS).encode()).hexdigest()[:8]
 open("dist/favicon.svg","w",encoding="utf-8").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b6b5c"/><path d="M9 16h14M16 9v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>')
 urls=[""]
 for c in CALCS:
@@ -140,8 +141,9 @@ for c in CALCS:
 <div class="card" id="res" aria-live="polite">{EMPTY}</div></div>{ADS}<div class="prose">{c['explain']}{faq_html}</div>
 <div class="sec"><h2>Otras calculadoras</h2></div><div class="grid">{''.join(card(o) for o in CALCS if o is not c)}</div>"""
     os.makedirs("dist/js",exist_ok=True)
-    open(f"dist/js/{c['slug']}.js","w",encoding="utf-8").write(f"{JS_COMMON}\n$('f').addEventListener('submit',async(ev)=>{{ev.preventDefault();try{{{c['js']}}}catch(e){{alert('No pudimos obtener los datos. Probá de nuevo en un rato.')}}}});{c['init']}")
-    script=f'<script src="js/{c["slug"]}.js" defer></script>'
+    _js=(f"{JS_COMMON}\n$('f').addEventListener('submit',async(ev)=>{{ev.preventDefault();try{{{c['js']}}}catch(e){{alert('No pudimos obtener los datos. Probá de nuevo en un rato.')}}}});{c['init']}")
+    open(f"dist/js/{c['slug']}.js","w",encoding="utf-8").write(_js)
+    script=f'<script src="js/{c["slug"]}.js?v={hashlib.md5(_js.encode()).hexdigest()[:8]}" defer></script>'
     open(f"dist/{c['slug']}.html","w",encoding="utf-8").write(page(c["title"],c["desc"],c["slug"]+".html",body,f'<script type="application/ld+json">{faq_ld}</script>',script))
     urls.append(c["slug"]+".html")
 from prog import generate
@@ -158,7 +160,7 @@ os.makedirs("dist/js",exist_ok=True)
 open("dist/js/home.js","w",encoding="utf-8").write("""const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 fetch('https://dolarapi.com/v1/dolares').then(r=>r.json()).then(d=>{const g=k=>d.find(x=>x.casa===k);const f=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-AR');
 document.getElementById('chips').innerHTML=[['blue','Dólar blue'],['oficial','Oficial'],['bolsa','MEP'],['contadoconliqui','CCL']].map(([k,n])=>{const x=g(k);return x?'<a class="chip" href="dolar-hoy.html"><i></i><span>'+esc(n)+'</span><b>'+esc(f(x.venta))+'</b></a>':''}).join('')}).catch(()=>{});""")
-chips='<script src="js/home.js" defer></script>'
+chips='<script src="js/home.js?v='+hashlib.md5(open("dist/js/home.js","rb").read()).hexdigest()[:8]+'" defer></script>'
 open("dist/index.html","w",encoding="utf-8").write(page(f"{SITE} de Argentina: sueldo, dólar, alquiler, plazo fijo","Calculadoras gratis de aguinaldo, sueldo neto, indemnización, dólar hoy, alquiler, inflación y plazo fijo, con datos actualizados.","index.html",home,"",chips))
 priv="""<div class="crumb"><a href="index.html">Inicio</a> / Privacidad</div><h1>Política de privacidad</h1><p class="lead">Última actualización: 16 de diciembre de 2026.</p>
 <div class="prose"><h2>Qué datos tratamos</h2><p>Este sitio <strong>no te pide ni guarda datos personales</strong>: no tiene registro, ni formularios que envíen información, ni cuentas. Los montos y fechas que escribís en las calculadoras se procesan únicamente en tu navegador y no se envían a ningún servidor nuestro.</p>
