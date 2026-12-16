@@ -113,7 +113,7 @@ show([['Sueldo bruto',s],['Jubilación (11%)',-j],['Obra social (3%)',-os],['PAM
 def page(title,desc,path,body,extra_ld="",script="",hero=False):
     return f"""<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{BASE}/{path}"><link rel="stylesheet" href="style.css"><meta name="theme-color" content="#0b6b5c">
+<link rel="canonical" href="{BASE}/{path}"><link rel="stylesheet" href="style.css"><meta name="theme-color" content="#0b6b5c"><meta name="google-site-verification" content="PlhDmRV_TQqejadmZ5NQrYWQGm_VfMyyACYR7CYPtB0" />
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:locale" content="es_AR">
