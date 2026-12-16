@@ -1,6 +1,6 @@
 # Genera el sitio estático en dist/. Uso: python build.py
 import os, json, shutil, html
-BASE = os.environ.get("BASE_URL", "https://facuava03.github.io/calculadoras-laborales").rstrip("/")
+BASE = (os.environ.get("BASE_URL") or "https://facuava03.github.io/calculadoras-laborales").rstrip("/")
 SITE = "Calculadoras AR"
 from theme import CSS, ico, LOGO, EMPTY
 JS_COMMON = """
