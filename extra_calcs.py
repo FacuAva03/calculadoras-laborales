@@ -57,14 +57,41 @@ show([['TNA',(tna*100).toFixed(2)+'%'],['Capital',m],['Interés ganado en '+p+' 
      cat="Dinero y dólar"))
     # ---------- FERIADOS ----------
     CALCS.append(calc("feriados","Feriados Argentina 2026 y 2027: calendario completo","Feriados en Argentina",
-     "Calendario de feriados nacionales con fecha, día de la semana y tipo, para planificar vacaciones y fines de semana largos.",
+     "Calendario anual de feriados nacionales, mes por mes, con el tipo de cada uno, para planificar vacaciones y fines de semana largos.",
      """<label>Año</label><select id="y"><option>2026</option><option>2027</option></select>""",
      """const r=await (await fetch('https://api.argentinadatos.com/v1/feriados/'+$('y').value)).json();
 const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+renderCal(+$('y').value,r);
 show(r.map(x=>{const d=new Date(x.fecha+'T12:00:00');return [x.nombre+' ('+x.tipo+')',d.toLocaleDateString('es-AR')+' · '+dias[d.getDay()]];}),r.length+' feriados','Feriados del año');""",
      """<h2>Tipos de feriado</h2><ul><li><strong>Inamovibles:</strong> se celebran el día exacto.</li><li><strong>Trasladables:</strong> se mueven al lunes o al día que fije el Gobierno.</li><li><strong>Puente:</strong> días no laborables con fines turísticos (los define el Poder Ejecutivo).</li></ul><p>Un feriado trabajado se paga el doble. Un día no laborable es optativo para el empleador.</p>""",
      [("¿Cuántos feriados hay por año?","Depende del año: suman los inamovibles, los trasladables y los puentes."),("¿Cuánto se paga un feriado trabajado?","El doble de un día normal (100% de recargo).")],
-     "Calendario con día de la semana.",cat="Laboral"))
+     "Calendario anual y lista con día de la semana.",init=r"""const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+let calEl=null,calMap={};
+function renderCal(year,data){
+ calMap={};data.forEach(x=>{(calMap[x.fecha]=calMap[x.fecha]||[]).push(x)});
+ if(!calEl){calEl=document.createElement('section');calEl.id='cal';document.querySelector('.tool').insertAdjacentElement('afterend',calEl);
+  calEl.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const hs=calMap[b.dataset.k]||[];const d=new Date(b.dataset.k+'T12:00:00');
+   $('calinfo').textContent=DIAS[d.getDay()]+' '+d.toLocaleDateString('es-AR')+' · '+hs.map(x=>x.nombre+' ('+x.tipo+')').join(' + ');});}
+ const hoy=new Date();const hk=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+ let h='<h2>Calendario '+esc(year)+'</h2><div class="callegend"><span><i class="k ina"></i>Inamovible</span><span><i class="k tra"></i>Trasladable</span><span><i class="k pue"></i>Puente / no laborable</span><span><i class="k hoy"></i>Hoy</span></div><div class="calinfo" id="calinfo">Tocá un día marcado para ver qué feriado es.</div><div class="calgrid">';
+ for(let m=0;m<12;m++){
+  const dim=new Date(year,m+1,0).getDate();const off=(new Date(year,m,1).getDay()+6)%7;
+  h+='<div class="month"><h3>'+MESES[m]+'</h3><div class="wd"><b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b><b>D</b></div><div class="days">';
+  for(let i=0;i<off;i++)h+='<span class="d e"></span>';
+  for(let d=1;d<=dim;d++){
+   const key=year+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const hs=calMap[key];const dow=(off+d-1)%7;
+   let cls='d'+(dow>=5?' we':'')+(key===hk?' hoy':'');
+   if(hs){const t=hs[0].tipo;cls+=' h '+(t==='puente'?'pue':t==='trasladable'?'tra':'ina');h+='<button type="button" class="'+cls+'" data-k="'+esc(key)+'" aria-label="'+esc(d+' de '+MESES[m]+': '+hs.map(x=>x.nombre).join(', '))+'">'+d+'</button>';}
+   else h+='<span class="'+cls+'">'+d+'</span>';
+  }
+  h+='</div></div>';
+ }
+ calEl.innerHTML=h+'</div>';
+}
+const ysel=$('y');const cy=String(new Date().getFullYear());if([...ysel.options].some(o=>o.value===cy))ysel.value=cy;
+async function loadCal(){try{const r=await (await fetch('https://api.argentinadatos.com/v1/feriados/'+ysel.value)).json();renderCal(+ysel.value,r);}catch(e){}}
+ysel.addEventListener('change',loadCal);loadCal();""",cat="Laboral"))
     # ---------- IVA ----------
     CALCS.append(calc("calculadora-iva","Calculadora de IVA Argentina: sumar y quitar el 21%","Calculadora de IVA (21%, 10,5% y 27%)",
      "Sumá o quitá el IVA a un precio: calculá el neto, el IVA y el total con las alícuotas de Argentina.",

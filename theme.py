@@ -52,6 +52,23 @@ td{padding:11px 2px;border-bottom:1px solid var(--line);font-size:.95rem}td:last
 details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:14px}
 summary::after{content:"+";color:var(--mut);font-weight:400;font-size:1.3rem;line-height:1}details[open] summary::after{content:"–"}
 details p{margin:10px 0 0;color:var(--mut)}
+.callegend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;font-size:.85rem;color:var(--mut)}
+.k{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.k.ina,button.d.ina{background:var(--acc);color:var(--acc-ink)}
+.k.tra,button.d.tra{background:#d98324;color:#fff}
+.k.pue,button.d.pue{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.k.hoy{box-shadow:inset 0 0 0 2px var(--ink)}
+.calinfo{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:0 0 18px;font-size:.92rem;min-height:48px}
+.calgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.calgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.calgrid{grid-template-columns:1fr}}
+.month{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px}
+.month h3{margin:0 0 10px;font-size:1.05rem}
+.wd,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.wd b{font-size:.68rem;color:var(--mut);font-weight:600;padding-bottom:4px}
+.d{aspect-ratio:1;display:grid;place-items:center;font-size:.82rem;border-radius:8px;background:none;color:var(--ink);font-variant-numeric:tabular-nums}
+.d.we{color:var(--mut)}.d.e{visibility:hidden}.d.hoy{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+button.d{margin:0;width:auto;padding:0;border:0;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;border-radius:8px}
+button.d.hoy{box-shadow:inset 0 0 0 2px var(--ink)}
 footer{margin:80px 0 0;border-top:1px solid var(--line);padding:30px 0 50px;color:var(--mut);font-size:.84rem}
 footer p{max-width:70ch;margin:0 0 8px}
 """
